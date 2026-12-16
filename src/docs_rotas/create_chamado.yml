@@ -1,0 +1,27 @@
+tags:
+  - Chamados
+summary: Cadastrar chamado
+description: Esta rota cadastra os chamados na API
+parameters:
+      - name: dados
+        in: body
+        required: true
+        schema:
+            type: object
+            required: [titulo, descricao, solicitante, prioridade]
+            properties:
+                titulo: 
+                    type: string
+                    example: desktop quebrado
+                descricao:
+                    type: string
+                    example: monitor não liga
+                solicitante:
+                    type: string
+                    example: Joaquina
+                prioridade:
+                    type: string
+                    example: media
+responses:
+        201:
+            description: Chamado criado

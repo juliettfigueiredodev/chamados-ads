@@ -1,0 +1,46 @@
+tags:
+  - Chamados
+summary: Retorna um chamado de acordo com o id passado
+description: Esta rota retorna o chamado que o id é igual ao passado na URL
+parameters:
+      - name: chamado_id
+        in: path
+        type: integer
+        required: true
+        description: Id do chamado
+        example: 1
+responses:
+  200:
+   description: Chamado encontrado
+   schema:
+    type: object
+    properties:
+        titulo: 
+            type: string
+            example: desktop quebrado
+        id:
+            type: integer
+            example: 1
+        status:
+            type: string
+            example: Aberto
+        descricao:
+            type: string
+            example: monitor não liga
+        solicitante:
+            type: string
+            example: Joaquina
+        prioridade:
+            type: string
+            example: media
+404:
+    description: Chamado não encontrado
+    schema:
+     type: object
+    properties:
+     message:
+      type: string
+      example: Chamado não encontrado
+     
+
+

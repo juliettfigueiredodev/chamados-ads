@@ -1,0 +1,14 @@
+tags:
+  - Inicio
+summary: Esta e rota inicial 
+parameters:
+      - name: dados
+        schema:
+            type: object
+            properties:
+                mensagem: 
+                    type: string
+                    example: API funcionando
+responses:
+        200:
+            description: API de chamados em funcionamento

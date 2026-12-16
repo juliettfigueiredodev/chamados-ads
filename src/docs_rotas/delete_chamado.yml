@@ -1,0 +1,27 @@
+tags:
+  - Chamados
+summary: Remove um chamado
+description: Esta rota remove um chamado a partir do id informado
+parameters:
+      - name: chamado_id
+        in: path
+        type: integer
+        required: true
+        description: Id do chamado a ser removido
+responses:
+ 200:
+  description: Chamado removido
+  schema:
+   type: object
+   properties:
+    message:
+     type: string
+     example: Chamado removido com sucesso!
+ 404:
+  description: Chamado não encontrado
+  schema:
+  type: object
+  properties:
+   message:
+    type: string
+    example: Chamado não encontrado

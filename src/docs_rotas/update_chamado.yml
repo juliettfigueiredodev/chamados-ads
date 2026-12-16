@@ -1,0 +1,71 @@
+tags:
+  - Chamados
+summary: Edita um chamado
+description: Esta rota edita os dados de um chamado pelo id informado
+parameters:
+      - name: chamado_id
+        in: path
+        type: integer
+        required: true
+        description: Id do chamado que será editado
+      - name:
+        in: body
+        required: true
+        schema:
+            type: object
+            required: [titulo, descricao, solicitante, prioridade, status]
+            properties:
+                titulo: 
+                    type: string
+                    example: desktop quebrado
+                descricao:
+                    type: string
+                    example: monitor não liga
+                solicitante:
+                    type: string
+                    example: Joaquina
+                prioridade:
+                    type: string
+                    example: media
+                status:
+                    type: string
+                    example: Aberto
+responses:
+        200:
+            description: Chamado editado
+            schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Chamado editado
+                  chamado:
+                    type: object
+                    properties:
+                     id:
+                       type: integer
+                       example: 1
+                     titulo: 
+                       type: string
+                       example: desktop quebrado
+                    descricao:
+                       type: string
+                       example: monitor não liga
+                    solicitante:
+                       type: string
+                       example: Joaquina
+                    prioridade:
+                       type: string
+                       example: media
+                    status:
+                      type: string
+                      example: Aberto
+404:
+  description: Chamado não encontrado
+  schema:
+   type: object
+   properties:
+     message:
+      type: string
+      example: Chamado não encontrado
+ 

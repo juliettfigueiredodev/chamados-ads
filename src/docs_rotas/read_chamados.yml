@@ -1,0 +1,32 @@
+tags:
+  - Chamados
+summary: Retorna todos os chamados
+description: Esta rota retorna os chamados para o usuario
+parameters:
+      - name: dados
+        schema:
+            type: array
+            items:
+              type: object
+              properties:
+                titulo: 
+                    type: string
+                    example: desktop quebrado
+                id:
+                    type: integer
+                    example: 1
+                status:
+                    type: string
+                    example: Aberto
+                descricao:
+                    type: string
+                    example: monitor não liga
+                solicitante:
+                    type: string
+                    example: Joaquina
+                prioridade:
+                    type: string
+                    example: media
+responses:
+  200:
+   description: Lista de chamados ou lista vazia caso não haja nenhum chamado
