@@ -10,4 +10,5 @@ projeto de API REST da disciplina de Programação para Web
 ## Como acessar a rota inicial e qual resposta esperar:
     Acesse a rota inicial por: http://127.0.0.1:5000
     Resposta esperada:
-    ![alt text](image.png)
+    ![alt text](rotainicial.png)
+    
