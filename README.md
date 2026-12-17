@@ -6,9 +6,22 @@ projeto de API REST da disciplina de Programação para Web
 ## Como instalar as dependências:
     Abra o terminal na pasta do projeto e digite uv sync --locked
 ## Como executar a aplicação: 
-    Digite flask run
+    Digite uv run flask run
 ## Como acessar a rota inicial e qual resposta esperar:
     Acesse a rota inicial por: http://127.0.0.1:5000
     Resposta esperada:
-    ![alt text](rotainicial.png)
-    
+   ![alt text](src/assets/rotainicial.png)
+
+## Encontre a documentação:
+    Inicie o servidor e depois acesse http://127.0.0.1:5000/apidocs/
+
+## Endpoints:
+    GET /
+    GET /chamados
+    POST /chamados
+    GET /chamados/{chamado_id}
+    PUT /chamados/{chamado_id}
+    DELETE /chamados/{chamado_id}
+
+
+

@@ -111,9 +111,7 @@ def delete_chamado(chamado_id):
         if chamado['id'] == chamado_id:
             #Excluir chamado da lista
             chamados.pop(indice)
-            return {
-                "message": "Chamado removido com sucesso!"
-            }, 200
+            return '', 204
 
     return {"message": "Chamado não encontrado"}, 404
 

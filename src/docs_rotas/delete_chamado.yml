@@ -9,14 +9,9 @@ parameters:
         required: true
         description: Id do chamado a ser removido
 responses:
- 200:
+ 204:
   description: Chamado removido
-  schema:
-   type: object
-   properties:
-    message:
-     type: string
-     example: Chamado removido com sucesso!
+  
  404:
   description: Chamado não encontrado
   schema:

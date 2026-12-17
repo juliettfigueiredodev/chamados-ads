@@ -8,7 +8,7 @@ parameters:
         type: integer
         required: true
         description: Id do chamado que será editado
-      - name:
+      - name: dados
         in: body
         required: true
         schema:
@@ -48,24 +48,24 @@ responses:
                      titulo: 
                        type: string
                        example: desktop quebrado
-                    descricao:
+                     descricao:
                        type: string
                        example: monitor não liga
-                    solicitante:
+                     solicitante:
                        type: string
                        example: Joaquina
-                    prioridade:
+                     prioridade:
                        type: string
                        example: media
-                    status:
+                     status:
                       type: string
                       example: Aberto
-404:
-  description: Chamado não encontrado
-  schema:
-   type: object
-   properties:
-     message:
-      type: string
-      example: Chamado não encontrado
+        404:
+            description: Chamado não encontrado
+            schema:
+              type: object
+              properties:
+                message:
+                 type: string
+                 example: Chamado não encontrado
  
