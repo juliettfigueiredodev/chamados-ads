@@ -1,8 +1,22 @@
 from flask import Flask, request
 from flasgger import Swagger, swag_from
+from pathlib import Path
+from db import init_app, get_db
 
 #cria a aplicação flask (API)
 app = Flask(__name__)
+
+# criar pasta para salvar o banco de dados
+
+Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+
+# colocar o nome desta pasta + arquivo de bd no config["DATABASE"]
+
+app.config["DATABASE"] = str(Path(app.instance_path) / "chamados.sqlite")
+
+# iniciar a aplicação registrando o banco de dados
+
+init_app(app)
 
 #cria a interface da documentação da API
 
@@ -14,12 +28,14 @@ swagger = Swagger(app, template={
     "description": "Projeto da disciplina ADS0021"
 }})
 
-'''
-    Variáveis para salvar os dados do chamado -- TEMPORÁRIO
-'''
-
-chamados = []
-proximo_id = 1
+def validar_dados(dados, campos):
+    if not isinstance(dados, dict):
+        return "envie obj JSON"
+    for campo in campos:
+        valor = dados.get(campo, None)
+        if not isinstance(valor, str) or not valor.strip():
+            return f"O campo {campo} precisar ser preenchido"
+    return None
 
 ''' 
     ROTAS DA APLICAÇÃO
@@ -37,83 +53,103 @@ def inicio():
 @app.post('/chamados')
 @swag_from('docs_rotas/create_chamado.yml')
 def create_chamado():
-
-    # declara variaveis globais
-    global chamados
-    global proximo_id
-
     #obtem conteudo enviado via POST --> precisa importar o request
-    chamado = request.get_json()
+    dados = request.get_json(silent=True)
 
-    #adiciona um id ao chamado
-    chamado["id"] = proximo_id
+ # validar os dados
+    erro = validar_dados(dados, ["titulo", "descricao", "solicitante", "prioridade"])
+    if erro:
+        return {"mensagem": erro}, 400
+  
+# salvar no banco de dados
+    db = get_db()
 
-    #adiciona o status inicial
-    chamado["status"] = "Aberto"
-    
-    #adiciona o novo chamado a lista de chamados
-    chamados.append(chamado)
-
-    #incrementa o proximo id
-    proximo_id += 1
-
+    with db:
+        cursor = db.execute(
+            "INSERT INTO chamados (titulo, descricao, solicitante, prioridade)"
+            " VALUES (?, ?, ?, ?)",
+            (dados["titulo"].strip(), 
+             dados["descricao"].strip(),
+             dados["solicitante"].strip(),
+             dados["prioridade"].strip())
+        )
+    chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (cursor.lastrowid,)).fetchone()
     return {
         "message": "Chamado criado",
-        "chamado": chamado
+        "chamado": dict(chamado)
     }, 201
 
 @app.get('/chamados')
 @swag_from('docs_rotas/read_chamados.yml')
 def read_chamados():
-    global chamados
-    return chamados
+    db = get_db()
+    chamados = db.execute("SELECT * FROM chamados ORDER BY id").fetchall()
+    return [dict(chamado) for chamado in chamados], 200
+        
 
 @app.get('/chamados/<int:chamado_id>')
 @swag_from('docs_rotas/read_chamado_by_id.yml')
 def read_chamado_by_id(chamado_id):
-    ''' Retorna o chamado o qual o id == chamado_id '''
-    for chamado in chamados:
-        if chamado["id"] == chamado_id:
-            return chamado, 200
-    
-    return {"message": "Chamado não encontrado"}, 404
+    db = get_db()
+    chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+    if chamado is None:
+        return {"mensagem": "Chamado não encontrado"}, 404
+    return dict(chamado), 200
 
 
 @app.put('/chamados/<int:chamado_id>')
 @swag_from('docs_rotas/update_chamado.yml')
 def update_chamado(chamado_id):
+    db = get_db()
     #Localizar o chamado que o usuario quer editar
-    for indice, chamado in enumerate(chamados):
-        if chamado["id"] == chamado_id:
-            
-            #obtem os dados do cliente
-            dados = request.get_json()
+    chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+    if chamado is None:
+        return {"message": "Chamado não encontrado"}, 404  
+    #obtem os dados do cliente
+    dados = request.get_json(silent=True)
+    # validar dados
+    erro = validar_dados(dados, ["titulo", "descricao", "solicitante", "prioridade", "status"])
+    if erro:
+            return {"message": erro}, 400
 
-            #atualiza as informações
-            dados["id"] = chamado_id
-            chamados[indice] = dados
+    #atualiza banco
 
-            #retorna o resultado
-            return {
-                "message": "Chamado editado",
-                "chamado": dados
-                }, 200
-
-        
-    return {"message": "Chamado não encontrado"}, 404
+    with db:
+        db.execute("UPDATE chamados "
+                   "SET titulo = ?, descricao = ?, solicitante = ?, prioridade = ?, status = ? "
+                   "WHERE id = ?",
+                   (
+                    dados["titulo"].strip(), 
+                    dados["descricao"].strip(), 
+                    dados["solicitante"].strip(), 
+                    dados["prioridade"].strip(),
+                    dados["status"].strip(),
+                    chamado_id,
+                   ),
+                )
+    #localiza chamado atualizado para devolver na resposta
+    atualizado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()        
+    #retorna o chamado atualizado
+    return {
+        "message": "Chamado editado",
+        "chamado": dict(atualizado)
+    }, 200   
 
 
 @app.delete('/chamados/<int:chamado_id>')
 @swag_from('docs_rotas/delete_chamado.yml')
 def delete_chamado(chamado_id):
     #Localizar o chamado a ser deletado
-    for indice, chamado in enumerate(chamados):
-        if chamado['id'] == chamado_id:
-            #Excluir chamado da lista
-            chamados.pop(indice)
-            return '', 204
-
-    return {"message": "Chamado não encontrado"}, 404
+    db = get_db()
+        #verifica se o chamado existe
+    chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+    if chamado is None:
+        return {"message": "Chamado não encontrado"}, 404
+    
+    #Excluir chamado da lista
+    with db:
+        db.execute("DELETE FROM chamados WHERE id = ?", (chamado_id,))
+    return '', 204
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -1,3 +1,4 @@
+# ENTREGA 03
 # Operação: Listar sem registros (GET /chamados)
 ![alt text](assets/passo1.png)
 
@@ -59,3 +60,27 @@
 ![Tentanto atualizar ID inexistente](assets/TentandoatualizarIDinexistente.png)
 
 ![Tentando excluir](assets/TentandoexcluirIDinexistente.png)
+
+# ENTREGA 04
+# PERSISTÊNCIA
+
+# Cadastre um chamado, reinicie a API e consulte o registro.
+![CADASTRO DE CHAMADO](assets/CADASTROCHAMADO.png)
+![CONSULTA DE REGISTRO](assets/CONSULTAREGISTRO.png)
+
+# Atualize esse chamado, reinicie a API e confira os novos dados.
+![ATUALIZADO](assets/ATUALIZADO.png)
+![NOVOSDADOS](assets/NOVOSDADOS.png)
+
+# Exclua o chamado, reinicie a API e confirme que a consulta retorna 404.
+![EXCLUSAO](assets/EXCLUSAO.png)
+![CONSULTARETORNA404](assets/CONSULTARETORNA404.png)
+
+# Confira que atualizar ou excluir um chamado não modifica os demais.
+![ANTES](assets/image.png)
+![DEPOIS](assets/image-1.png)
+
+# Teste consulta, atualização e exclusão de IDs inexistentes.
+![CONSULTA_ID_INEX](assets/CONSULTA_ID_INEX.png)
+![ATUALIZA_ID_INEX](assets/ATUALIZA_ID_INEX.png)
+![EXCLUI_ID_INEX](assets/EXCLUI_ID_INEX.png)
